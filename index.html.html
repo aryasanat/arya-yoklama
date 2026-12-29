@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Arya Yoklama">
+    <meta name="theme-color" content="#0f172a">
+    <title>Özel Trabzon Arya Yetenek Kursu | Öğretmen Yoklama Portalı</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Yoklama Buton Durumları */
+        .day-btn {
+            transition: transform 0.08s ease, box-shadow 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .day-btn:active {
+            transform: scale(0.94);
+        }
+        .status-G {
+            background: #10b981;
+            color: #ffffff;
+            border-color: #059669;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.28);
+        }
+        .status-M {
+            background: #f59e0b;
+            color: #ffffff;
+            border-color: #d97706;
+            box-shadow: 0 2px 6px rgba(245, 158, 11, 0.28);
+        }
+        .status-X {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #dc2626;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.28);
+        }
+        .status-I {
+            background: #3b82f6;
+            color: #ffffff;
+            border-color: #2563eb;
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.28);
+        }
+        .status-NONE {
+            background: #f8fafc;
+            color: #94a3b8;
+            border: 1.5px dashed #cbd5e1;
+        }
+        .pin-dot {
+            transition: all 0.15s ease;
+        }
+        .pin-dot.filled {
+            background-color: #f59e0b;
+            border-color: #f59e0b;
+            transform: scale(1.1);
+        }
+    </style>
+<style>
+  /* Yönetici butonunu ve sekmesini öğretmen portalında gizle */
+  button[onclick*="admin"], button[onclick*="Admin"],
+  #btn-admin, #admin-btn, #admin-tab, .admin-btn,
+  a[href*="admin"] {
+    display: none !important;
+  }
+</style>
+<!-- TELEFON ANA EKRAN SİMGESİ (FAVICON) -->
+<link rel="icon" href="logo.jpeg" type="image/jpeg">
+<link rel="apple-touch-icon" href="logo.jpeg">
+
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ÜST KURUMSAL BAŞLIK -->
+    <header class="bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b-2 border-amber-500">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-900 font-extrabold text-xs sm:text-sm shrink-0 shadow">
+                   <img src="logo.jpeg" alt="Arya Logo" style="width: 48px; height: 48px; object-fit: contain; border-radius: 10px;">
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-xs sm:text-sm font-extrabold tracking-wide text-white truncate">ÖZEL TRABZON ARYA YETENEK KURSU</h1>
+                    <p class="text-[11px] text-amber-400 font-medium truncate">Akçaabat / TRABZON &bull; Öğretmen Yoklama Portalı</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="openAdminModal()" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg text-[11px] font-semibold transition">
+                    Yönetici Modu
+                </button>
+                <button type="button" id="btn-logout" onclick="logoutTeacher()" class="hidden px-2.5 py-1.5 bg-rose-600/90 hover:bg-rose-600 text-white rounded-lg text-[11px] font-bold transition">
+                    Çıkış
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-3 sm:px-4 py-5">
+
+        <!-- 1. GİRİŞ EKRANI -->
+        <section id="login-screen" class="max-w-md mx-auto mt-4 sm:mt-8">
+            <div class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 p-6 text-center border-b border-slate-800">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-amber-400 font-extrabold text-lg mb-3">
+                        PIN
+                    </div>
+                    <h2 class="text-lg font-bold text-white">Öğretmen Girişi</h2>
+                    <p class="text-xs text-slate-400 mt-1">Yoklama ekranına erişmek için adınızı seçip 4 haneli PIN kodunuzu girin.</p>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    <div>
+                        <label for="login-teacher-select" class="block text-xs font-bold text-slate-700 mb-1.5">Öğretmen Seçimi</label>
+                        <select id="login-teacher-select" class="w-full px-3.5 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </select>
+                    </div>
+
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="text-xs font-bold text-slate-700">4 Haneli PIN Kodu</label>
+                            <span class="text-[11px] text-slate-400">Varsayılan: <strong class="text-slate-600">1234</strong></span>
+                        </div>
+                        <div class="flex justify-center gap-3 mb-4">
+                            <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300"></div>
+                            <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300"></div>
+                            <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300"></div>
+                            <div class="pin-dot w-4 h-4 rounded-full border-2 border-slate-300"></div>
+                        </div>
+                        <div id="login-error" class="hidden text-center text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-2 px-3 mb-3">
+                            Hatalı PIN kodu! Lütfen tekrar deneyin.
+                        </div>
+                        <!-- Dokunmatik Sayı Tuş Takımı (iPhone / Android / PC dostu) -->
+                        <div class="grid grid-cols-3 gap-2.5 max-w-[260px] mx-auto">
+                            <button type="button" onclick="pressPin('1')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">1</button>
+                            <button type="button" onclick="pressPin('2')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">2</button>
+                            <button type="button" onclick="pressPin('3')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">3</button>
+                            <button type="button" onclick="pressPin('4')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">4</button>
+                            <button type="button" onclick="pressPin('5')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">5</button>
+                            <button type="button" onclick="pressPin('6')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">6</button>
+                            <button type="button" onclick="pressPin('7')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">7</button>
+                            <button type="button" onclick="pressPin('8')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">8</button>
+                            <button type="button" onclick="pressPin('9')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">9</button>
+                            <button type="button" onclick="clearPin()" class="h-12 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-600">Temizle</button>
+                            <button type="button" onclick="pressPin('0')" class="h-12 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-lg font-bold text-slate-800">0</button>
+                            <button type="button" onclick="backspacePin()" class="h-12 rounded-xl bg-slate-200 hover:bg-slate-300 text-sm font-bold text-slate-700">&larr;</button>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="submitPinLogin()" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold rounded-xl text-sm shadow-md transition">
+                        Giriş Yap
+                    </button>
+                </div>
+            </div>
+            <p class="text-center text-[11px] text-slate-500 mt-4">
+                iPhone, Android ve Bilgisayarda ek uygulama gerektirmeden çalışır.<br>
+                Tüm işaretler cihazınızda otomatik kaydedilir.
+            </p>
+        </section>
+
+        <!-- 2. ÖĞRETMEN YOKLAMA PANELİ -->
+        <section id="portal-screen" class="hidden space-y-4">
+            <!-- Kontrol Kartı -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <span class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">Aktif Öğretmen</span>
+                        <h2 id="portal-teacher-name" class="text-lg font-extrabold text-slate-900">Öğretmen Adı</h2>
+                        <p id="portal-teacher-branch" class="text-xs text-slate-500">Branş</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center bg-slate-100 border border-slate-300 rounded-xl px-2.5 py-1.5 gap-1.5">
+                            <select id="portal-month" onchange="renderPortal()" class="bg-transparent text-slate-900 text-xs font-bold focus:outline-none">
+                                <option value="0">Ocak</option>
+                                <option value="1">Şubat</option>
+                                <option value="2">Mart</option>
+                                <option value="3">Nisan</option>
+                                <option value="4">Mayıs</option>
+                                <option value="5">Haziran</option>
+                                <option value="6">Temmuz</option>
+                                <option value="7">Ağustos</option>
+                                <option value="8">Eylül</option>
+                                <option value="9">Ekim</option>
+                                <option value="10">Kasım</option>
+                                <option value="11">Aralık</option>
+                            </select>
+                            <select id="portal-year" onchange="renderPortal()" class="bg-transparent text-amber-700 text-xs font-extrabold focus:outline-none">
+                                <option value="2026">2026</option>
+                                <option value="2027">2027</option>
+                            </select>
+                        </div>
+                        <button type="button" onclick="exportToManager()" class="flex-1 sm:flex-none px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+                            Yönetime Gönder (JSON)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Durum Renk Rehberi -->
+                <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500 text-white">G: Geldi</span>
+                    <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white">M: Mazeretli</span>
+                    <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white">X: Gelmedi</span>
+                    <span class="px-2 py-0.5 rounded-md bg-blue-500 text-white">İ: İzinli</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-300">-: Ders Yok</span>
+                    <span class="text-slate-400 font-normal ml-auto hidden sm:inline">Değiştirmek için gün kutusuna dokunun</span>
+                </div>
+            </div>
+
+            <!-- Öğrenci Kartları Listesi -->
+            <div id="students-container" class="space-y-3"></div>
+        </section>
+
+    </main>
+
+    <!-- 3. YÖNETİCİ MODU MODAL -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/70 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-slate-800">
+                <div>
+                    <h3 class="font-bold text-sm">Yönetici Modu</h3>
+                    <p class="text-[11px] text-slate-400">Ana program yedeğini yükleyin veya hızlıca öğretmen/öğrenci ekleyin.</p>
+                </div>
+                <button type="button" onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">&times;</button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-5 text-xs">
+                <!-- Ana Program Yedeği Yükleme -->
+                <div class="p-4 bg-emerald-50 border border-emerald-200 rounded-xl space-y-2">
+                    <div class="font-bold text-emerald-900 text-sm">Ana Programdan Yedek Aktar (.json)</div>
+                    <p class="text-emerald-800 text-[11px]">
+                        Yönetim programındaki <strong>"Yedek İndir"</strong> butonundan aldığınız <code>.json</code> dosyasını seçerek tüm öğretmen ve öğrenci listesini tek tıkla bu portala aktarabilirsiniz.
+                    </p>
+                    <label class="inline-flex items-center justify-center w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl cursor-pointer transition">
+                        Yedek JSON Dosyası Seç ve Aktar
+                        <input type="file" accept=".json" class="hidden" onchange="importMainBackup(event)">
+                    </label>
+                </div>
+
+                <!-- Yeni Öğretmen Ekle -->
+                <form onsubmit="addQuickTeacher(event)" class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                    <div class="font-bold text-slate-800">Yeni Öğretmen Ekle</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="adm-tch-name" required placeholder="Adı Soyadı" class="px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                        <input type="text" id="adm-tch-branch" required placeholder="Branş (ör: Piyano)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                        <input type="text" id="adm-tch-pin" maxlength="4" pattern="\d{4}" value="1234" placeholder="4 Haneli PIN" class="px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold">
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold rounded-lg">Öğretmeni Kaydet</button>
+                </form>
+
+                <!-- Yeni Öğrenci Ekle -->
+                <form onsubmit="addQuickStudent(event)" class="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+                    <div class="font-bold text-slate-800">Yeni Öğrenci Ekle</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input type="text" id="adm-stu-name" required placeholder="Öğrenci Adı Soyadı" class="px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                        <select id="adm-stu-teacher" required class="px-3 py-2 bg-white border border-slate-300 rounded-lg"></select>
+                        <input type="text" id="adm-stu-program" required placeholder="Program (ör: Piyano)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                        <input type="text" id="adm-stu-room" placeholder="Derslik (ör: 1. Derslik)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                        <input type="text" id="adm-stu-time" placeholder="Saat (ör: 14:00 - 14:45)" class="px-3 py-2 bg-white border border-slate-300 rounded-lg">
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                        <span class="text-[11px] font-semibold text-slate-600 w-full">Planlı Günler:</span>
+                        <label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-300 rounded cursor-pointer"><input type="checkbox" value="1" class="adm-day-cb"> Pzt</label>
+                        <label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-300 rounded cursor-pointer"><input type="checkbox" value="2" class="adm-day-cb"> Sal</label>
+                        <label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-300 rounded cursor-pointer"><input type="checkbox" value="3" class="adm-day-cb"> Çar</label>
+                        <label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-300 rounded cursor-pointer"><input type="checkbox" value="4" class="adm-day-cb"> Per</label>
+                        <label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-300 rounded cursor-pointer"><input type="checkbox" value="5" class="adm-day-cb"> Cum</label>
+                        <label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-300 rounded cursor-pointer"><input type="checkbox" value="6" class="adm-day-cb"> Cmt</label>
+                        <label class="inline-flex items-center gap-1 px-2 py-1 bg-white border border-slate-300 rounded cursor-pointer"><input type="checkbox" value="0" class="adm-day-cb"> Paz</label>
+                    </div>
+                    <button type="submit" class="w-full py-2 bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold rounded-lg">Öğrenciyi Kaydet</button>
+                </form>
+
+                <!-- Mevcut Öğretmenler ve PIN'leri -->
+                <div class="space-y-1.5">
+                    <div class="font-bold text-slate-700">Kayıtlı Öğretmenler &amp; PIN Kodları</div>
+                    <div id="adm-teachers-list" class="space-y-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM (TOAST) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold hidden z-50 border border-amber-500/40 whitespace-nowrap">
+        <span id="toast-msg">İşlem tamamlandı.</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = "arya_teacher_portal_v1";
+        const MONTH_NAMES = ["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+        const DAY_SHORT = ["Paz","Pzt","Sal","Çar","Per","Cum","Cmt"];
+
+        let portalData = {
+            teachers: [],
+            students: [],
+            attendance: {}
+        };
+        let activeTeacherId = null;
+        let currentPin = "";
+
+        function seedDefaults() {
+            portalData = {
+                teachers: [
+                    { id: "tch_1", name: "Birkan AKGÜN", branch: "Müzik Eğitmeni", pin: "1234" },
+                    { id: "tch_2", name: "Selin Yılmaz", branch: "Resim Usta Öğretici", pin: "1234" },
+                    { id: "tch_3", name: "Ayşe AKSOY", branch: "Piyano Eğitmeni", pin: "1234" }
+                ],
+                students: [
+                    { id: "stu_1", name: "Elif Demir", program: "Piyano Eğitimi Kursu Programı", teacherId: "tch_1", classroom: "1. Derslik", lessonTime: "14:00 - 14:45", days: [1, 3] },
+                    { id: "stu_2", name: "Ahmet Yılmaz", program: "Gitar Eğitimi Kursu Programı", teacherId: "tch_1", classroom: "1. Derslik", lessonTime: "15:00 - 15:45", days: [2, 4] },
+                    { id: "stu_3", name: "Kerem Kaya", program: "Resim Kurs Programı", teacherId: "tch_2", classroom: "2. Derslik", lessonTime: "13:00 - 14:30", days: [1, 6] },
+                    { id: "stu_4", name: "Zeynep Çelik", program: "Piyano Eğitimi Kursu Programı", teacherId: "tch_3", classroom: "Piyano Odası", lessonTime: "16:00 - 16:45", days: [3, 5] }
+                ],
+                attendance: {}
+            };
+        }
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.teachers) && parsed.teachers.length > 0) {
+                        portalData = {
+                            teachers: parsed.teachers,
+                            students: Array.isArray(parsed.students) ? parsed.students : [],
+                            attendance: parsed.attendance || {}
+                        };
+                        return;
+                    }
+                }
+            } catch (e) {}
+            seedDefaults();
+            saveData();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData));
+            } catch (e) {}
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            document.getElementById("toast-msg").textContent = msg;
+            t.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+        }
+
+        function escapeHtml(s) {
+            return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+        }
+
+        // PIN GİRİŞ İŞLEMLERİ
+        function populateTeacherSelects() {
+            const loginSel = document.getElementById("login-teacher-select");
+            const admSel = document.getElementById("adm-stu-teacher");
+            const opts = portalData.teachers.map(t => `<option value="${t.id}">${escapeHtml(t.name)} (${escapeHtml(t.branch || 'Öğretmen')})</option>`).join("");
+            if (loginSel) loginSel.innerHTML = opts;
+            if (admSel) admSel.innerHTML = opts;
+        }
+
+        function updatePinDots() {
+            const dots = document.querySelectorAll(".pin-dot");
+            dots.forEach((d, i) => d.classList.toggle("filled", i < currentPin.length));
+        }
+
+        function pressPin(num) {
+            if (currentPin.length >= 4) return;
+            document.getElementById("login-error").classList.add("hidden");
+            currentPin += num;
+            updatePinDots();
+            if (currentPin.length === 4) {
+                setTimeout(submitPinLogin, 120);
+            }
+        }
+
+        function backspacePin() {
+            currentPin = currentPin.slice(0, -1);
+            updatePinDots();
+        }
+
+        function clearPin() {
+            currentPin = "";
+            document.getElementById("login-error").classList.add("hidden");
+            updatePinDots();
+        }
+
+        function submitPinLogin() {
+            const selId = document.getElementById("login-teacher-select").value;
+            const teacher = portalData.teachers.find(t => t.id === selId);
+            if (!teacher) return;
+            const expectedPin = String(teacher.pin || "1234");
+            if (currentPin === expectedPin) {
+                activeTeacherId = teacher.id;
+                currentPin = "";
+                updatePinDots();
+                document.getElementById("login-screen").classList.add("hidden");
+                document.getElementById("portal-screen").classList.remove("hidden");
+                document.getElementById("btn-logout").classList.remove("hidden");
+                renderPortal();
+                showToast(`Hoş geldiniz, ${teacher.name}`);
+            } else {
+                document.getElementById("login-error").classList.remove("hidden");
+                currentPin = "";
+                updatePinDots();
+            }
+        }
+
+        function logoutTeacher() {
+            activeTeacherId = null;
+            currentPin = "";
+            updatePinDots();
+            document.getElementById("portal-screen").classList.add("hidden");
+            document.getElementById("btn-logout").classList.add("hidden");
+            document.getElementById("login-screen").classList.remove("hidden");
+        }
+
+        // YOKLAMA RENDER & İŞLEMLERİ
+        function getPeriod() {
+            const month = parseInt(document.getElementById("portal-month").value, 10) || 0;
+            const year = parseInt(document.getElementById("portal-year").value, 10) || 2026;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const ymKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+            return { month, year, daysInMonth, ymKey, label: `${MONTH_NAMES[month]} ${year}` };
+        }
+
+        function cycleDayStatus(stuId, day) {
+            const { ymKey } = getPeriod();
+            const k = `${ymKey}_${stuId}_${day}`;
+            const order = ["G", "M", "X", "I", "NONE"];
+            const cur = portalData.attendance[k] || "G";
+            const next = order[(order.indexOf(cur) + 1) % order.length];
+            portalData.attendance[k] = next;
+            saveData();
+            renderPortal();
+        }
+
+        function renderPortal() {
+            const teacher = portalData.teachers.find(t => t.id === activeTeacherId);
+            if (!teacher) return;
+            document.getElementById("portal-teacher-name").textContent = teacher.name;
+            document.getElementById("portal-teacher-branch").textContent = teacher.branch || "Öğretmen";
+
+            const { month, year, daysInMonth, ymKey } = getPeriod();
+            const myStudents = portalData.students.filter(s => s.teacherId === teacher.id);
+            const container = document.getElementById("students-container");
+
+            if (myStudents.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-xs">
+                        Size tanımlı öğrenci bulunamadı. Sağ üstteki <strong>Yönetici Modu</strong>'ndan öğrenci ekleyebilir veya ana program yedeğini aktarabilirsiniz.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = myStudents.map(s => {
+                let btns = "";
+                let countG = 0, countM = 0, countX = 0, countI = 0;
+
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const dow = new Date(year, month, d).getDay();
+                    const isPlanned = Array.isArray(s.days) && s.days.includes(dow);
+                    const k = `${ymKey}_${s.id}_${d}`;
+                    const stored = portalData.attendance[k];
+
+                    if (!isPlanned && (!stored || stored === "NONE")) continue;
+
+                    const st = stored || (isPlanned ? "G" : "NONE");
+                    if (st === "G") countG++;
+                    else if (st === "M") countM++;
+                    else if (st === "X") countX++;
+                    else if (st === "I") countI++;
+
+                    const stLabel = st === "I" ? "İ" : (st === "NONE" ? "-" : st);
+                    const isWeekend = (dow === 0 || dow === 6);
+
+                    btns += `
+                        <button type="button" onclick="cycleDayStatus('${s.id}', ${d})"
+                            class="day-btn status-${st} rounded-xl p-2 flex flex-col items-center justify-center min-h-[60px] border">
+                            <span class="text-[10px] font-semibold opacity-90">${d} ${DAY_SHORT[dow]}${isWeekend ? ' •' : ''}</span>
+                            <span class="text-base font-extrabold leading-tight mt-0.5">${stLabel}</span>
+                        </button>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">${escapeHtml(s.name)}</h3>
+                                <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
+                                    <span class="text-slate-600 font-medium">${escapeHtml(s.program || 'Kurs Programı')}</span>
+                                    ${s.classroom ? `<span class="px-2 py-0.5 bg-indigo-50 text-indigo-800 border border-indigo-200 rounded-md font-bold">${escapeHtml(s.classroom)}</span>` : ''}
+                                    ${s.lessonTime ? `<span class="px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-md font-bold">${escapeHtml(s.lessonTime)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 text-[10px] font-bold">
+                                <span class="px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700">G: ${countG}</span>
+                                <span class="px-2 py-1 rounded-lg bg-amber-50 text-amber-700">M: ${countM}</span>
+                                <span class="px-2 py-1 rounded-lg bg-rose-50 text-rose-700">X: ${countX}</span>
+                                <span class="px-2 py-1 rounded-lg bg-blue-50 text-blue-700">İ: ${countI}</span>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
+                            ${btns || '<p class="col-span-full text-xs text-slate-400">Bu ay için planlı ders günü yok.</p>'}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        // YÖNETİME GÖNDER (ANA PROGRAM İLE %100 UYUMLU JSON)
+        function exportToManager() {
+            const teacher = portalData.teachers.find(t => t.id === activeTeacherId);
+            if (!teacher) return;
+            const { ymKey, label, daysInMonth } = getPeriod();
+
+            const filteredAttendance = {};
+            const myStudents = portalData.students.filter(s => s.teacherId === teacher.id);
+            myStudents.forEach(s => {
+                for (let d = 1; d <= daysInMonth; d++) {
+                    const k = `${ymKey}_${s.id}_${d}`;
+                    if (portalData.attendance[k]) {
+                        filteredAttendance[k] = portalData.attendance[k];
+                    }
+                }
+            });
+
+            const out = {
+                type: "arya_teacher_attendance_export",
+                teacherId: teacher.id,
+                teacherName: teacher.name,
+                ymKey: ymKey,
+                label: label,
+                attendance: filteredAttendance
+            };
+
+            const jsonStr = JSON.stringify(out, null, 2);
+            const fileName = teacher.name.replace(/[^a-zA-Z0-9ğüşıöçĞÜŞİÖÇ_-]/g, "_") + "_" + ymKey + "_Yoklama.json";
+
+            // iPhone / Android cihazlarda doğrudan WhatsApp paylaşım menüsünü aç
+            if (navigator.share) {
+                try {
+                    const file = new File([jsonStr], fileName, { type: "application/json" });
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        navigator.share({ files: [file], title: `${teacher.name} - ${label} Yoklama` })
+                            .then(() => showToast("Paylaşım menüsü açıldı."))
+                            .catch(() => {});
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            // PC veya paylaşım desteklemeyen tarayıcılarda otomatik indir
+            const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+            showToast(`${fileName} indirildi!`);
+        }
+
+        // YÖNETİCİ MODU İŞLEMLERİ
+        function openAdminModal() {
+            populateTeacherSelects();
+            renderAdminTeachersList();
+            const m = document.getElementById("admin-modal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeAdminModal() {
+            const m = document.getElementById("admin-modal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function renderAdminTeachersList() {
+            const box = document.getElementById("adm-teachers-list");
+            box.innerHTML = portalData.teachers.map(t => `
+                <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-[11px]">
+                    <span><strong>${escapeHtml(t.name)}</strong> (${escapeHtml(t.branch || '-')})</span>
+                    <span class="px-2 py-0.5 bg-slate-900 text-amber-400 rounded font-bold">PIN: ${escapeHtml(t.pin || '1234')}</span>
+                </div>
+            `).join("");
+        }
+
+        function addQuickTeacher(e) {
+            e.preventDefault();
+            const name = document.getElementById("adm-tch-name").value.trim();
+            const branch = document.getElementById("adm-tch-branch").value.trim();
+            const pin = document.getElementById("adm-tch-pin").value.trim() || "1234";
+            portalData.teachers.push({ id: "tch_" + Date.now(), name, branch, pin });
+            saveData();
+            populateTeacherSelects();
+            renderAdminTeachersList();
+            e.target.reset();
+            document.getElementById("adm-tch-pin").value = "1234";
+            showToast("Öğretmen eklendi.");
+        }
+
+        function addQuickStudent(e) {
+            e.preventDefault();
+            const days = Array.from(document.querySelectorAll(".adm-day-cb:checked")).map(cb => Number(cb.value));
+            portalData.students.push({
+                id: "stu_" + Date.now(),
+                name: document.getElementById("adm-stu-name").value.trim(),
+                teacherId: document.getElementById("adm-stu-teacher").value,
+                program: document.getElementById("adm-stu-program").value.trim(),
+                classroom: document.getElementById("adm-stu-room").value.trim(),
+                lessonTime: document.getElementById("adm-stu-time").value.trim(),
+                days: days.length ? days : [1, 3]
+            });
+            saveData();
+            if (activeTeacherId) renderPortal();
+            e.target.reset();
+            document.querySelectorAll(".adm-day-cb").forEach(cb => cb.checked = false);
+            showToast("Öğrenci eklendi.");
+        }
+
+        function importMainBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (data && Array.isArray(data.teachers)) {
+                        portalData.teachers = data.teachers.map(t => ({
+                            id: t.id,
+                            name: t.name,
+                            branch: t.branch || "Öğretmen",
+                            pin: t.pin || "1234"
+                        }));
+                    }
+                    if (data && Array.isArray(data.students)) {
+                        portalData.students = data.students.map(s => ({
+                            id: s.id,
+                            name: s.name,
+                            program: s.program || "",
+                            teacherId: s.teacherId,
+                            classroom: s.classroom || "",
+                            lessonTime: s.lessonTime || "",
+                            days: Array.isArray(s.days) ? s.days : []
+                        }));
+                    }
+                    if (data && data.attendance) {
+                        portalData.attendance = Object.assign({}, portalData.attendance, data.attendance);
+                    }
+                    saveData();
+                    populateTeacherSelects();
+                    renderAdminTeachersList();
+                    if (activeTeacherId) renderPortal();
+                    showToast("Ana program yedeği başarıyla aktarıldı!");
+                } catch (err) {
+                    showToast("Geçersiz JSON yedek dosyası.");
+                }
+            };
+            reader.readAsText(file, "UTF-8");
+            event.target.value = "";
+        }
+
+        // BAŞLANGIÇ
+        function init() {
+            loadData();
+            populateTeacherSelects();
+            const now = new Date();
+            document.getElementById("portal-month").value = String(now.getMonth());
+            if (now.getFullYear() === 2026 || now.getFullYear() === 2027) {
+                document.getElementById("portal-year").value = String(now.getFullYear());
+            }
+        }
+        init();
+    </script>
+<!-- FİREBASE CANLI SENKRONİZASYON (ÖĞRETMEN PORTALI) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+  import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBs3-yYyASazp8sZV6ivPoEsrxxQmHDO3E",
+    authDomain: "arya-sanat-akademi.firebaseapp.com",
+    projectId: "arya-sanat-akademi",
+    storageBucket: "arya-sanat-akademi.firebasestorage.app",
+    messagingSenderId: "1029197857419",
+    appId: "1:1029197857419:web:2fc9a92faed9efe6034a8e",
+    measurementId: "G-916FGG9MGY"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const courseRef = doc(db, "arya_kurs", "ana_veri");
+  let isRemoteUpdate = false;
+
+  // 1. Yönetici programındaki öğrenci, öğretmen ve yoklamaları canlı al
+  onSnapshot(courseRef, (snap) => {
+    if (snap.exists()) {
+      const remote = snap.data();
+      isRemoteUpdate = true;
+      if (Array.isArray(remote.teachers) && remote.teachers.length > 0) {
+        portalData.teachers = remote.teachers.map(t => ({
+          id: t.id,
+          name: t.name,
+          branch: t.branch || "Öğretmen",
+          pin: t.pin || "1234"
+        }));
+      }
+      if (Array.isArray(remote.students) && remote.students.length > 0) {
+        portalData.students = remote.students.map(s => ({
+          id: s.id,
+          name: s.name,
+          program: s.program || "",
+          teacherId: s.teacherId,
+          classroom: s.classroom || "",
+          lessonTime: s.lessonTime || "",
+          days: Array.isArray(s.days) ? s.days : []
+        }));
+      }
+      if (remote.attendance) {
+        portalData.attendance = Object.assign({}, portalData.attendance, remote.attendance);
+      }
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData)); } catch (e) {}
+      if (typeof populateTeacherSelects === "function") populateTeacherSelects();
+      if (typeof activeTeacherId !== "undefined" && activeTeacherId && typeof renderPortal === "function") {
+        renderPortal();
+      }
+      isRemoteUpdate = false;
+    }
+  });
+
+  // 2. Öğretmen her yoklama dokunuşunda bulutu anında güncelle
+  const origSaveData = window.saveData;
+  window.saveData = function() {
+    if (typeof origSaveData === "function") origSaveData();
+    if (!isRemoteUpdate) {
+      setDoc(courseRef, { attendance: portalData.attendance }, { merge: true }).catch(() => {});
+    }
+  };
+</script>
+<!-- PIN DEĞİŞTİRME ÖZELLİĞİ (OTOMATİK FİREBASE KAYITLI) -->
+<script type="module">
+  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+  function addPinChangeButton() {
+    const logoutBtn = document.getElementById("btn-logout");
+    if (!logoutBtn || document.getElementById("btn-change-pin")) return;
+
+    const btn = document.createElement("button");
+    btn.id = "btn-change-pin";
+    btn.type = "button";
+    btn.textContent = "PIN Değiştir";
+    btn.className = "hidden px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg text-[11px] font-bold transition";
+    btn.onclick = async () => {
+      if (!activeTeacherId) return;
+      const teacher = portalData.teachers.find(t => t.id === activeTeacherId);
+      if (!teacher) return;
+
+      const newPin = prompt(`${teacher.name}\nLütfen yeni 4 haneli PIN kodunuzu girin (Sadece rakam):`);
+      if (!newPin) return;
+      if (!/^\d{4}$/.test(newPin.trim())) {
+        alert("PIN kodu tam olarak 4 rakamdan oluşmalıdır (Örn: 4821).");
+        return;
+      }
+
+      teacher.pin = newPin.trim();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData)); } catch (e) {}
+
+      try {
+        const db = getFirestore();
+        const courseRef = doc(db, "arya_kurs", "ana_veri");
+        await setDoc(courseRef, { teachers: portalData.teachers }, { merge: true });
+        if (typeof showToast === "function") showToast("PIN kodunuz başarıyla güncellendi!");
+        else alert("PIN kodunuz başarıyla güncellendi!");
+      } catch (err) {
+        alert("PIN kaydedilirken bağlantı hatası oluştu, tekrar deneyin.");
+      }
+    };
+
+    logoutBtn.parentNode.insertBefore(btn, logoutBtn);
+
+    // Çıkış butonu göründüğünde PIN Değiştir butonunu da göster/gizle
+    const observer = new MutationObserver(() => {
+      btn.classList.toggle("hidden", logoutBtn.classList.contains("hidden"));
+    });
+    observer.observe(logoutBtn, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", addPinChangeButton);
+  } else {
+    addPinChangeButton();
+  }
+</script>
+
+</body>
+</html>
